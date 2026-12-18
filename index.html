@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Запчасти из счёта за Volvo S60</title>
+<meta name="claude:search" content="A price-check page for the parts on a car repair invoice. Each part row has links that search Portuguese online parts shops and Google Shopping, plus a field to enter the price found and see the saving against the invoice. Steel-grey control-panel look with a red accent; also known as a parts price comparison list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4d565e,#9aa4ad);--line:light-dark(#bcc5cc,#2f353b);--red:#e8251a;--good:light-dark(#0b7a3b,#4fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 20px}
+header h1{font-size:clamp(30px,5vw,48px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:20px}
+.sum div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.sum span{display:block;color:var(--mute);font-size:14px}
+.sum strong{font:600 28px/1.1 "Inter Tight",Inter,sans-serif}
+#sav{color:var(--good)}
+</style>
+<header class="wrap">
+  <h1>Запчасти из счёта: где купить дешевле</h1>
+  <div class="meta">
+    <span>Фатура <b>FT SG2026/279</b> от 18.12.2026</span>
+    <span>Pedro Cabral Oficina Auto</span>
+    <span>Volvo S60 I 2.4 D5 · <b>83-06-SU</b> · 369 697 км</span>
+  </div>
+  <div class="sum">
+    <div><span>Счёт целиком (с IVA)</span><strong>1 042,33 €</strong></div>
+    <div><span>Из них запчасти и расходники (с IVA)</span><strong id="partsTot"></strong></div>
+    <div><span>Найденные цены дают экономию</span><strong id="sav">—</strong></div>
+  </div>
+</header>
+
+<style>
+.how{color:var(--mute);font-size:15px;max-width:70ch;margin:0 0 16px}
+.list{display:grid;gap:10px;padding-bottom:12px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:12px 18px;align-items:center}
+.row.hot{border-left:4px solid var(--red)}
+.nm{font-weight:600}
+.code{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--mute);margin-top:4px}
+.pr span{display:block;font-size:13px;color:var(--mute)}
+.pr b{font:600 20px/1.2 "Inter Tight",Inter,sans-serif}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-weight:500;font-size:15px;background:light-dark(#eef1f3,#262b30)}
+.links a:first-child{background:var(--red);border-color:var(--red);color:#fff}
+.links a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mine label{display:block;font-size:13px;color:var(--mute)}
+.mine input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.diff{font-size:13px;margin-top:4px;min-height:1.2em}
+.diff.up{color:var(--good)}.diff.dn{color:var(--red)}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.links{grid-column:1/-1}}
+</style>
+<main class="wrap">
+  <h2 style="font-size:24px;margin:8px 0 6px">Запчасти</h2>
+  <p class="how">Кнопки открывают поиск по артикулу. Цена из счёта уже со скидкой мастерской и с IVA 23%, то есть её можно напрямую сравнивать с ценой в магазине. Введи цену, которую нашёл, и увидишь разницу. Красная полоса слева — самые дорогие позиции. Перед заказом сверь деталь со своей машиной (S60 I, 2.4 D5).</p>
+  <div class="list" id="list"></div>
+</main>
+
+<style>
+.svc{padding:8px 0 40px}
+.svc table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.svc th,.svc td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.svc th{color:var(--mute);font-weight:500;font-size:14px}
+.svc td:last-child,.svc th:last-child{text-align:right;white-space:nowrap}
+.small{color:var(--mute);font-size:13px;margin-top:10px}
+</style>
+<section class="wrap svc">
+  <h2 style="font-size:24px;margin:8px 0 12px">Работа и сборы (в магазине не купишь)</h2>
+  <table class="stack">
+    <thead><tr><th>Позиция</th><th>Количество</th><th>Сумма с IVA</th></tr></thead>
+    <tbody id="svc"></tbody>
+  </table>
+  <p class="small">Коды поставщика мастерской (например, QSJ3237<b>Q</b> или FA5627<b>MN</b>) иногда отличаются от каталожных. Там, где я узнал бренд, ищу по каталожному номеру: LuK 624 3134 33, LuK 411 0161 10, Quinton Hazell QSJ3237S. Остальные ищу по коду и описанию.</p>
+</section>
+
+<script>
+{
+const eur=n=>n.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const parts=[
+ {id:'p1',name:'Кит сцепления',pt:'Kit Embraiagem',code:'624313433',q:'LuK 624 3134 33',qty:1,unit:'шт',tot:249.25},
+ {id:'p2',name:'Шаровая опора подвески',pt:'Rótula Suspensão',code:'QSJ3237Q',q:'QSJ3237S Quinton Hazell',qty:2,unit:'шт',tot:35.07,note:'Каталожный номер QH, скорее всего, QSJ3237S'},
+ {id:'p3',name:'Масло двигателя 5W40',pt:'Óleo Motor 5W40 1L',code:'OMSW40FU',q:'óleo motor 5W40',qty:6.5,unit:'л',tot:84.50,note:'Выгоднее брать канистру 5 л + 2 л'},
+ {id:'p4',name:'Масло КПП 75W80',pt:'Óleo Cx 75W80 1L',code:'VE908724',q:'óleo caixa 75W80 1L',qty:2,unit:'л',tot:27.62},
+ {id:'p5',name:'Спрей-очиститель',pt:'Spray de Limpeza',code:'LT',q:'spray limpa travões',qty:7,unit:'шт',tot:24.50,note:'Скорее всего, очиститель тормозов'},
+ {id:'p6',name:'Сальник коленвала',pt:'Vedante Cambota',code:'76437ER',q:'76437ER vedante cambota',qty:1,unit:'шт',tot:19.28},
+ {id:'p7',name:'Болты маховика (двухмассового)',pt:'JG Parafusos bimassa',code:'411016110',q:'LuK 411 0161 10',qty:1,unit:'компл.',tot:13.30},
+ {id:'p8',name:'Масляный фильтр',pt:'Filtro Óleo',code:'FA5627MN',q:'filtro óleo FA5627',qty:1,unit:'шт',tot:10.55,note:'Если по коду пусто — ищи «filtro óleo Volvo S60 2.4 D5»'},
+ {id:'p9',name:'Шайба 20 мм',pt:'Rela 20 mm',code:'20RG',q:'anilha 20 mm',qty:1,unit:'шт',tot:1.38},
+ {id:'p10',name:'Уплотнитель',pt:'Vedante',code:'VEDG',q:'vedante',qty:1,unit:'шт',tot:1.00,note:'Мелочь без точного артикула'}
+].map(p=>({...p,u:p.tot*1.23/p.qty}));
+const svc=[['Работа, 12 ч × 30 €','Mão de Obra',12,360],['Развал-схождение','Alinhamento de direcção',1,20],['Экосбор за масло (sigou)','SIGOU',8.5,0.97]];
+const enc=encodeURIComponent;
+const big=new Set(['p1','p2','p3']);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let saved={};try{saved=JSON.parse(localStorage.getItem('volvo-ft279')||'{}')}catch(e){}
+document.getElementById('list').innerHTML=parts.map(p=>`
+<div class="row${big.has(p.id)?' hot':''}">
+  <div><div class="nm">${esc(p.name)}</div><div class="code">${esc(p.pt)} · ${esc(p.code)} · ${String(p.qty).replace('.',',')} ${p.unit}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}</div>
+  <div class="pr"><span>В счёте за 1 ${p.unit}</span><b>${eur(p.u)}</b><span>итого ${eur(p.tot*1.23)}</span></div>
+  <div class="links">
+    <a href="https://www.auto-doc.pt/search?keyword=${enc(p.q)}" target="_blank" rel="noopener">Autodoc.pt</a>
+    <a href="https://www.google.pt/search?tbm=shop&q=${enc(p.q)}" target="_blank" rel="noopener">Google Shopping</a>
+    <a href="https://www.google.pt/search?q=${enc(p.q+' preço')}" target="_blank" rel="noopener">Google</a>
+  </div>
+  <div class="mine"><label for="${p.id}">Моя цена за 1 ${p.unit}, €</label><input id="${p.id}" type="number" inputmode="decimal" step="0.01" min="0" placeholder="напр. ${(p.u*0.7).toFixed(2)}" value="${saved[p.id]??''}"><div class="diff" id="${p.id}d"></div></div>
+</div>`).join('');
+document.getElementById('svc').innerHTML=svc.map(s=>`<tr><td>${esc(s[0])} <span style="color:var(--mute)">(${esc(s[1])})</span></td><td>${String(s[2]).replace('.',',')}</td><td>${eur(s[3]*1.23)}</td></tr>`).join('');
+document.getElementById('partsTot').textContent=eur(parts.reduce((a,p)=>a+p.tot*1.23,0));
+function calc(){
+  let tot=0,any=false;const st={};
+  for(const p of parts){
+    const el=document.getElementById(p.id),d=document.getElementById(p.id+'d');
+    const v=parseFloat(el.value);
+    if(el.value!=='')st[p.id]=el.value;
+    if(isNaN(v)){d.textContent='';d.className='diff';continue}
+    any=true;const s=(p.u-v)*p.qty;tot+=s;
+    d.textContent=s>=0?`дешевле на ${eur(s)}`:`дороже на ${eur(-s)}`;
+    d.className='diff '+(s>=0?'up':'dn');
+  }
+  const sv=document.getElementById('sav');
+  sv.textContent=any?(tot>=0?eur(tot):'−'+eur(-tot)):'—';
+  sv.style.color=any&&tot<0?'var(--red)':'';
+  try{localStorage.setItem('volvo-ft279',JSON.stringify(st))}catch(e){}
+}
+document.getElementById('list').addEventListener('input',calc);
+calc();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
